@@ -13,7 +13,10 @@ import os
 import tempfile
 
 from pathlib import Path
+import unohelper
 from com.sun.star.beans import PropertyValue
+from com.sun.star.task import XInteractionHandler, XStatusIndicator
+from com.sun.star.document.MacroExecMode import NEVER_EXECUTE
 
 logger = logging.getLogger("unoserver")
 
@@ -74,6 +77,54 @@ def TempFileIfNeeded(path, suffix=None, data=None):
             file.file.close()
 
             yield file.name
+
+
+class ConversionProgress(unohelper.Base, XStatusIndicator):
+    """Consume conversion progress without creating or painting native UI."""
+
+    def start(self, text, maximum):
+        """Accept the importer's progress range without opening a status bar."""
+        pass
+
+    def end(self):
+        """Complete a progress interval without dispatching native UI work."""
+        pass
+
+    def setText(self, text):
+        """Ignore document-controlled progress text."""
+        pass
+
+    def setValue(self, value):
+        """Accept progress updates on the calling UNO thread."""
+        pass
+
+    def reset(self):
+        """Reset progress without creating a visible document frame."""
+        pass
+
+
+class ConversionInteraction(unohelper.Base, XInteractionHandler):
+    """Abort interactive requests rather than blocking an unattended conversion."""
+
+    def handle(self, request):
+        """Select the abort continuation when a document requires user input."""
+        for continuation in request.getContinuations():
+            if continuation.queryInterface(
+                uno.getTypeByName("com.sun.star.task.XInteractionAbort")
+            ):
+                continuation.select()
+                return
+
+
+def conversion_load_properties():
+    """Create conversion-only load options; native slideshow loading is separate."""
+    return (
+        PropertyValue(Name="ReadOnly", Value=True),
+        PropertyValue(Name="Hidden", Value=True),
+        PropertyValue(Name="StatusIndicator", Value=ConversionProgress()),
+        PropertyValue(Name="InteractionHandler", Value=ConversionInteraction()),
+        PropertyValue(Name="MacroExecutionMode", Value=NEVER_EXECUTE),
+    )
 
 
 class UnoConverter:
@@ -203,7 +254,7 @@ class UnoConverter:
 
         You must specify the inpath or the indata, and you must specify and outpath or a convert_to.
         """
-        input_props = (PropertyValue(Name="ReadOnly", Value=True),)
+        input_props = conversion_load_properties()
         if password:
             input_props += (PropertyValue(Name="Password", Value=password),)
         if infiltername:
