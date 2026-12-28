@@ -1,3 +1,12 @@
+3.7.6 (2026-12-28)
+------------------
+
+- Load conversion documents hidden and read-only, consuming import progress
+  without native UI to avoid macOS progress-bar rendering deadlocks.
+
+- Abort interactive document requests and disable document macros during
+  unattended conversion. Native slideshow loading remains separate.
+
 3.7 (2026-06-04)
 ----------------
 

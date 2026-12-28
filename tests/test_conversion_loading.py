@@ -11,6 +11,7 @@ class ConversionLoadingTests(unittest.TestCase):
 
     def test_loading_is_hidden_noninteractive_and_readonly(self):
         """The import receives safe options before any filter can create UI."""
+
         class LoadObserved(Exception):
             """Stop immediately after recording the converter's load call."""
 
