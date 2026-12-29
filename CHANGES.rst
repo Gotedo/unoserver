@@ -1,3 +1,11 @@
+3.8.0 (2026-12-29)
+------------------
+
+- Add the read-only ``impress_instance_owner`` XML-RPC method. It returns a
+  construction-time snapshot of ``GOTEDO_IMPRESS_UNO_OWNER``, or an empty string
+  for standalone launches. The marker is not logged and is not authentication
+  or authority to terminate a process.
+
 3.7.6 (2026-12-28)
 ------------------
 
