@@ -119,6 +119,22 @@ Unoserver
 * `-f`, `--logfile`: Write logs to a file (defaults to stderr)
 
 
+Instance ownership RPC (3.8.0+)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``impress_instance_owner()`` is a read-only XML-RPC method, not a command-line
+option. It returns the ``GOTEDO_IMPRESS_UNO_OWNER`` environment value captured
+when that server instance was constructed, or an empty string when unset.
+It is available to conversion and headful slideshow servers. The value is
+never logged, and subsequent environment changes do not transfer ownership.
+
+A launcher can use this handshake to reject another listener that acquired
+its proposed RPC port before the helper bound it. The marker is local launch
+metadata, not network authentication or permission to terminate a process.
+Keep RPC on loopback unless the existing remote-service deployment is secured
+separately. Process reclamation must also verify the original app has exited
+and match the helper's process creation identity and launch ownership record.
+
 Unoconvert
 ~~~~~~~~~~
 

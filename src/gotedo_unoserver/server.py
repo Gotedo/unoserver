@@ -46,6 +46,19 @@ class XMLRPCServer(xmlrpc.server.SimpleXMLRPCServer):
         self.address_family = addr_info[0][0]
         self.socket_type = addr_info[0][1]
         super().__init__(addr=addr_info[0][4], allow_none=allow_none)
+        # Freeze identity at construction. It is local launch metadata, never
+        # an authentication credential, and must not be written to logs.
+        self._impress_instance_owner = os.environ.get("GOTEDO_IMPRESS_UNO_OWNER", "")
+        self.register_function(self.impress_instance_owner)
+
+    def impress_instance_owner(self) -> str:
+        """Return the launch owner's opaque marker, or empty for an unowned CLI.
+
+        Added in gotedo-unoserver 3.8.0. Callers use this read-only XML-RPC
+        handshake to distinguish their helper from another port's listener.
+        This is not process termination authority or network authentication.
+        """
+        return self._impress_instance_owner
 
 
 class UnoServer:
